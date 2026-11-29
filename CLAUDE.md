@@ -65,8 +65,8 @@ for UI and **Pinia** for state. It is a pure client that talks to an external
 ### Backend client boundary
 
 The app never calls the dserver REST API ad hoc. It depends on the external
-**`dserver-client`** package (a local `file:../../dserver-client-js` dependency)
-and wraps it in a single service:
+**`dserver-client`** package (npm; source: jic-dtool/dserver-client-js) and
+wraps it in a single service:
 
 - **`src/services/dserverApi.ts`** — exports the `dserverApi` singleton, a thin
   typed wrapper over `DServerClient`. All dataset/search/tag/annotation/user/

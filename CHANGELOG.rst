@@ -66,7 +66,8 @@ Changed
   ``provision/`` keeps its role, nginx configuration and installation path.
 - Vue 3 with the Composition API and TypeScript; Vuetify 4 (Material 3)
   instead of Bootstrap; Pinia instead of Vuex.
-- Talks to dserver's remodelled REST API through the dserver-client package.
+- Talks to dserver's remodelled REST API through the dserver-client package
+  (from npm).
 - Built with Vite instead of Vue CLI: ``npm run serve`` (or ``dev``),
   ``build`` and ``preview``. Configuration still comes from ``VUE_APP_*``
   environment variables and ``.env`` files, now read as

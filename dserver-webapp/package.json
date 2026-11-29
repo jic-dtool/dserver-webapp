@@ -20,7 +20,7 @@
     "@vue-flow/controls": "^1.1.3",
     "@vue-flow/core": "^1.48.2",
     "axios": "^1.21.1",
-    "dserver-client": "file:../../dserver-client-js",
+    "dserver-client": "^0.1.0",
     "filesize": "^11.0.35",
     "pinia": "^4.1.0",
     "pinia-plugin-persistedstate": "^4.7.1",
