@@ -4,7 +4,7 @@ CHANGELOG
 This project uses `semantic versioning <http://semver.org/>`_.
 This change log uses principles from `keep a changelog <http://keepachangelog.com/>`_.
 
-[0.5.0] - 2026-11-27
+[0.5.0] - 2026-11-30
 --------------------
 
 The webapp for dserver (formerly dtool-lookup-server), rewritten with Vue 3,
