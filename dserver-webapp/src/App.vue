@@ -395,7 +395,7 @@ import { capturePendingUserCode } from "./services/deviceApproval";
 import { useStore } from "./store";
 import { useAuthStore } from "./stores/auth";
 import { useServerHealthStore } from "./stores/serverHealth";
-import { dserverApi } from "./services/dserverApi";
+import { dserverApi, isAuthenticationError } from "./services/dserverApi";
 import type { SearchQuery as DServerSearchQuery } from "./services/dserverApi";
 import { buildSearchQuery } from "./services/filterMatches";
 import { parsePaginationHeader } from "dserver-client";
@@ -520,16 +520,6 @@ function onPageChange(): void {
   searchDatasets();
 }
 
-function isAuthenticationError(error: unknown): boolean {
-  const err = error as {
-    status?: number;
-    response?: { status?: number };
-    name?: string;
-  };
-  const status = err.status || err.response?.status;
-  return status === 401 || err.name === "AuthenticationError";
-}
-
 async function searchDatasets(): Promise<void> {
   getconfiginfo();
 
@@ -613,8 +603,9 @@ function handleSearchError(error: unknown): void {
   const status = err.status || err.response?.status;
 
   if (isAuthenticationError(error)) {
-    // Auth store will handle this - logout the user
-    auth.logout();
+    // dserverApi reports rejected tokens itself; the legacy mongo query
+    // (axios) does not. Either way, the auth store logs out once.
+    auth.handleRejectedToken();
   } else if (status === 404 && store.current_pageNumber > 1) {
     // Out-of-range page (e.g. after changing the page size): retry once
     // from the first page. Only when not already there, to avoid a loop.
@@ -671,10 +662,8 @@ async function updateManifest(): Promise<void> {
     store.updateCurrentDatasetManifest(manifest);
   } catch (error) {
     if (!isCurrentUri(uri)) return;
-    if (isAuthenticationError(error)) {
-      auth.logout();
-      return;
-    }
+    // Rejected token: dserverApi already returned to the sign-in screen.
+    if (isAuthenticationError(error)) return;
     manifestErrored.value = true;
   } finally {
     if (isCurrentUri(uri)) {
@@ -700,10 +689,8 @@ async function updateReadme(): Promise<void> {
     store.updateCurrentDatasetReadme(readme);
   } catch (error) {
     if (!isCurrentUri(uri)) return;
-    if (isAuthenticationError(error)) {
-      auth.logout();
-      return;
-    }
+    // Rejected token: dserverApi already returned to the sign-in screen.
+    if (isAuthenticationError(error)) return;
     readmeErrored.value = true;
   } finally {
     if (isCurrentUri(uri)) {
@@ -729,10 +716,8 @@ async function updateAnnotations(): Promise<void> {
     store.updateCurrentDatasetAnnotations(annotations);
   } catch (error) {
     if (!isCurrentUri(uri)) return;
-    if (isAuthenticationError(error)) {
-      auth.logout();
-      return;
-    }
+    // Rejected token: dserverApi already returned to the sign-in screen.
+    if (isAuthenticationError(error)) return;
     annotationsErrored.value = true;
   } finally {
     if (isCurrentUri(uri)) {
@@ -758,10 +743,8 @@ async function updateTags(): Promise<void> {
     store.updateCurrentDatasetTags(tags);
   } catch (error) {
     if (!isCurrentUri(uri)) return;
-    if (isAuthenticationError(error)) {
-      auth.logout();
-      return;
-    }
+    // Rejected token: dserverApi already returned to the sign-in screen.
+    if (isAuthenticationError(error)) return;
     tagsErrored.value = true;
   } finally {
     if (isCurrentUri(uri)) {

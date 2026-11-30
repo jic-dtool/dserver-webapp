@@ -233,6 +233,26 @@ export const useAuthStore = defineStore(
     }
 
     /**
+     * Handle a token the server rejected (HTTP 401) during the session,
+     * e.g. after a key change, removal of the user or clock skew between
+     * browser and server: return to the sign-in screen.
+     *
+     * Only acts on an established session. A 401 while verifying a token
+     * in login() means "not registered" and is handled there. Calling it
+     * repeatedly (several requests failing at once) logs out only once.
+     */
+    function handleRejectedToken(): void {
+      if (!authEnabled || status.value !== "authenticated") return;
+      useNotificationStore().warning(
+        "Your session is no longer valid. Please sign in again.",
+        8000,
+      );
+      logout();
+    }
+
+    dserverApi.onAuthenticationError(handleRejectedToken);
+
+    /**
      * Clear auth state without changing status
      */
     function clearAuth(): void {
@@ -392,6 +412,7 @@ export const useAuthStore = defineStore(
       setToken,
       login,
       logout,
+      handleRejectedToken,
       clearAuth,
       clearError,
       checkAuth,
