@@ -27,9 +27,29 @@
             {{ formatDate(dataset.created_at) }}
           </v-list-item-subtitle>
 
-          <!-- UUID (tertiary line) -->
-          <div class="text-body-small text-disabled mt-1 uuid-text">
-            {{ dataset.uuid }}
+          <!-- Number of items and total size (tertiary line) -->
+          <div
+            v-if="
+              dataset.number_of_items != null || dataset.size_in_bytes != null
+            "
+            class="text-body-small text-medium-emphasis mt-1 d-flex align-center"
+          >
+            <template v-if="dataset.number_of_items != null">
+              <v-icon size="x-small" class="mr-1">mdi-file-multiple</v-icon>
+              {{ dataset.number_of_items }}
+              {{ dataset.number_of_items === 1 ? "item" : "items" }}
+            </template>
+            <span
+              v-if="
+                dataset.number_of_items != null && dataset.size_in_bytes != null
+              "
+              class="mx-2"
+              >·</span
+            >
+            <template v-if="dataset.size_in_bytes != null">
+              <v-icon size="x-small" class="mr-1">mdi-harddisk</v-icon>
+              {{ filesize(dataset.size_in_bytes) }}
+            </template>
           </div>
 
           <!-- Tags -->
@@ -56,6 +76,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
+import { filesize as filesizeLib } from "filesize";
 import { useStore } from "@/store";
 import { formatDate } from "@/utils/dateUtils";
 import type { Dataset } from "@/types";
@@ -73,6 +94,10 @@ const store = useStore();
 const selected = computed(() => {
   return store.current_dataset_index;
 });
+
+function filesize(bytes: number): string {
+  return filesizeLib(bytes) as string;
+}
 
 function updateSelectedDataset(index: number): void {
   store.updateCurrentDatasetIndex(index);
@@ -98,12 +123,6 @@ function updateSelectedDataset(index: number): void {
 .dataset-item--active {
   background-color: rgba(var(--v-theme-primary), 0.12) !important;
   border-color: rgba(var(--v-theme-primary), 0.24);
-}
-
-.uuid-text {
-  font-family: "Roboto Mono", monospace;
-  font-size: 0.7rem;
-  letter-spacing: 0.02em;
 }
 
 .ga-1 {
