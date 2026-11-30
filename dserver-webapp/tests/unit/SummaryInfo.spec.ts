@@ -6,6 +6,7 @@ import * as components from "vuetify/components";
 import * as directives from "vuetify/directives";
 import SummaryInfo from "@/components/SummaryInfo.vue";
 import { useStore } from "@/store";
+import { dserverApi } from "@/services/dserverApi";
 
 vi.mock("@/services/dserverApi", () => ({
   dserverApi: {
@@ -87,5 +88,50 @@ describe("SummaryInfo locations", () => {
     await checkboxes(wrapper)[0].trigger("click");
     expect(store.base_uris).toEqual([]);
     expect(checked(wrapper)).toEqual([true, true, true]);
+  });
+});
+
+describe("SummaryInfo with a single location", () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    vi.mocked(dserverApi.getMySummary).mockResolvedValueOnce({
+      number_of_datasets: 2,
+      base_uris: ["s3://only"],
+      datasets_per_base_uri: { "s3://only": 2 },
+      creator_usernames: [],
+      datasets_per_creator: {},
+      tags: [],
+      datasets_per_tag: {},
+    } as never);
+  });
+
+  it("hides the locations and copies the URI from the heading", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+
+    const wrapper = await mountSidebar();
+
+    expect(wrapper.find(".locations").exists()).toBe(false);
+    expect(wrapper.text()).not.toContain("Locations");
+
+    const button = wrapper.find(".copy-repository-uri");
+    expect(button.exists()).toBe(true);
+    await button.trigger("click");
+    expect(writeText).toHaveBeenCalledWith("s3://only");
+  });
+});
+
+describe("SummaryInfo with several locations", () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+  });
+
+  it("has no copy button in the heading", async () => {
+    const wrapper = await mountSidebar();
+    expect(wrapper.find(".locations").exists()).toBe(true);
+    expect(wrapper.find(".copy-repository-uri").exists()).toBe(false);
   });
 });

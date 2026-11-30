@@ -20,14 +20,7 @@
                 @click="copyUri()"
               />
             </template>
-            <div class="text-body-small">
-              <div class="font-weight-medium">Copy URI</div>
-              <code>{{ displayUri }}</code>
-              <div v-if="isDserverUri">
-                e.g. <code>dtool cp {{ displayUri }} .</code> after
-                <code>{{ login_command }}</code>
-              </div>
-            </div>
+            <code>{{ displayUri }}</code>
           </v-tooltip>
         </v-card-title>
         <v-card-subtitle class="text-body-medium">
@@ -87,7 +80,7 @@ import { computed } from "vue";
 import { filesize as filesizeLib } from "filesize";
 import { useStore } from "@/store";
 import { formatDate } from "@/utils/dateUtils";
-import { dserverUri, loginCommand } from "@/utils/dtoolCommand";
+import { dserverUri } from "@/utils/dtoolCommand";
 import { useNotificationStore } from "@/stores/notifications";
 import type { Dataset, ManifestItem } from "@/types";
 
@@ -130,10 +123,6 @@ const displayUri = computed(() => {
   }
   return dataset.value.uri;
 });
-
-const isDserverUri = computed(() => displayUri.value.startsWith("dserver://"));
-
-const login_command = loginCommand();
 
 async function copyUri(): Promise<void> {
   try {
