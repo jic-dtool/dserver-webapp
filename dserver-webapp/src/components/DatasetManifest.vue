@@ -52,13 +52,7 @@
                 @click.stop="copyToClipboard(id, `Copied ${id}`)"
               />
             </template>
-            <div class="text-body-small">
-              <div class="font-weight-medium">Copy item identifier</div>
-              <code>{{ id }}</code>
-              <div>
-                e.g. <code>dtool item fetch {{ datasetUri }} {{ id }}</code>
-              </div>
-            </div>
+            <code>{{ id }}</code>
           </v-tooltip>
         </v-list-item-title>
         <v-list-item-subtitle class="text-body-small text-medium-emphasis">
@@ -144,7 +138,6 @@ import { filesize as filesizeLib } from "filesize";
 import { useStore } from "@/store";
 import { useNotificationStore } from "@/stores/notifications";
 import { dserverApi } from "@/services/dserverApi";
-import { dserverUri } from "@/utils/dtoolCommand";
 import type { Manifest, ManifestItem } from "@/types";
 
 interface FileIconMap {
@@ -213,16 +206,6 @@ watch(
 // Reset page when items per page changes
 watch(itemsPerPage, () => {
   currentPage.value = 1;
-});
-
-// The dataset URI as the dtool command line addresses it: through dserver
-// (dtool-dserver) when the signed URL plugin is available.
-const datasetUri = computed(() => {
-  const uri = store.current_dataset?.uri ?? "";
-  if (uri && store.hasSignedUrlPlugin) {
-    return dserverUri(uri) ?? uri;
-  }
-  return uri;
 });
 
 const fetch_command = computed(() => {

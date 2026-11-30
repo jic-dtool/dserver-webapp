@@ -2,9 +2,28 @@
   <div class="summary-sidebar">
     <!-- Header -->
     <div class="pa-4 bg-primary">
-      <h6 class="text-title-large text-white font-weight-medium">
+      <h6
+        class="text-title-large text-white font-weight-medium d-flex align-center"
+      >
         <v-icon start>mdi-folder-search</v-icon>
         Repository
+        <!-- With a single location, its URI is copied from here instead
+             of the Locations box, which is then hidden. -->
+        <v-tooltip v-if="!loading && singleLocation" location="bottom">
+          <template #activator="{ props }">
+            <v-btn
+              v-bind="props"
+              icon="mdi-content-copy"
+              size="x-small"
+              variant="text"
+              color="white"
+              class="ml-1 copy-repository-uri"
+              aria-label="Copy URI"
+              @click="copyUri(locationUri(singleLocation))"
+            />
+          </template>
+          <code>{{ locationUri(singleLocation) }}</code>
+        </v-tooltip>
       </h6>
     </div>
 
@@ -27,9 +46,10 @@
     <div v-else>
       <!-- Locations, always open: the storage locations whose datasets are
            shown (all by default), with their dserver URIs for the command
-           line -->
+           line. Hidden for a single location (nothing to choose; its URI is
+           copied from the heading). -->
       <div
-        v-if="summary_info?.base_uris && summary_info.base_uris.length > 0"
+        v-if="summary_info?.base_uris && summary_info.base_uris.length > 1"
         class="locations border-b"
       >
         <div
@@ -86,14 +106,7 @@
                     @click.stop="copyUri(locationUri(base_uri))"
                   />
                 </template>
-                <div class="text-body-small">
-                  <div class="font-weight-medium">Copy URI</div>
-                  <code>{{ locationUri(base_uri) }}</code>
-                  <div v-if="isDserverUri(locationUri(base_uri))">
-                    e.g. <code>dtool ls {{ locationUri(base_uri) }}</code> after
-                    <code>{{ login_command }}</code>
-                  </div>
-                </div>
+                <code>{{ locationUri(base_uri) }}</code>
               </v-tooltip>
             </template>
           </v-list-item>
@@ -301,12 +314,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { computed, ref, onMounted } from "vue";
 import { useStore } from "@/store";
 import { dserverApi } from "@/services/dserverApi";
 import type { SummaryInfo } from "@/services/dserverApi";
 import { useNotificationStore } from "@/stores/notifications";
-import { dserverUri, loginCommand } from "@/utils/dtoolCommand";
+import { dserverUri } from "@/utils/dtoolCommand";
 
 const emit = defineEmits<{
   (e: "start-search"): void;
@@ -314,8 +327,6 @@ const emit = defineEmits<{
 
 const store = useStore();
 const notifications = useNotificationStore();
-
-const login_command = loginCommand();
 
 const summary_info = ref<SummaryInfo | null>(null);
 const loading = ref(true);
@@ -363,10 +374,6 @@ function locationUri(base_uri: string): string {
   return base_uri;
 }
 
-function isDserverUri(uri: string): boolean {
-  return uri.startsWith("dserver://");
-}
-
 async function copyUri(uri: string): Promise<void> {
   try {
     await navigator.clipboard.writeText(uri);
@@ -376,6 +383,12 @@ async function copyUri(uri: string): Promise<void> {
     notifications.error("Failed to copy to clipboard");
   }
 }
+
+// The only location, if there is exactly one.
+const singleLocation = computed<string | null>(() => {
+  const base_uris = summary_info.value?.base_uris ?? [];
+  return base_uris.length === 1 ? base_uris[0] : null;
+});
 
 // Locations: datasets of the selected locations are shown. No filter
 // (store.base_uris empty) means all locations are selected, the default.

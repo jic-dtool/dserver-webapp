@@ -10,16 +10,20 @@ This change log uses principles from `keep a changelog <http://keepachangelog.co
 Added
 ^^^^^
 
-- Copy buttons next to the dataset name (copies the dataset URI, with the
-  ``dtool cp`` example in the tooltip) and next to each item in the manifest
-  (copies the item identifier, with the ``dtool item fetch`` example).
+- Copy buttons next to the dataset name (copies the dataset URI) and next to
+  each item in the manifest (copies the item identifier).
 - The dataset list shows the number of items and the total size of each
   dataset.
+- With a single storage location, a copy button next to *Repository* copies
+  its URI.
 
 Changed
 ^^^^^^^
 
 - The dataset list no longer shows the UUID.
+- The *Locations* box is hidden when there is only a single location.
+- The tooltips of the location copy buttons show only the URI, without the
+  ``dtool ls`` and login examples.
 - The large dataset icon in the dataset header, which copied the URI, is gone;
   use the copy button next to the name.
 
