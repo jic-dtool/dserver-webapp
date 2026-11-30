@@ -6,6 +6,7 @@ import { buildSearchQuery, findMatchingUuids } from "@/services/filterMatches";
 vi.mock("axios", () => ({ default: { post: vi.fn() } }));
 vi.mock("@/services/dserverApi", () => ({
   dserverApi: {
+    onAuthenticationError: vi.fn(),
     searchDatasets: vi.fn(),
     getBaseUrl: () => "http://dserver",
   },

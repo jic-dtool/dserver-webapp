@@ -8,6 +8,10 @@ export interface Dataset {
   created_at: number;
   frozen_at: number;
   tags?: string[];
+  /** Number of items in the manifest (absent for older registrations). */
+  number_of_items?: number | null;
+  /** Total size of all items (absent for older registrations). */
+  size_in_bytes?: number | null;
   /** Authenticated identity that registered the dataset (server-asserted). */
   uploaded_by?: string | null;
   /** Unix timestamp of the registration. */

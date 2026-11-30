@@ -35,8 +35,31 @@
             }}</v-icon>
           </v-avatar>
         </template>
-        <v-list-item-title class="text-body-medium font-weight-medium">
-          {{ item.relpath }}
+        <v-list-item-title
+          class="text-body-medium font-weight-medium d-flex align-center"
+        >
+          <span class="text-truncate">{{ item.relpath }}</span>
+          <v-tooltip location="bottom">
+            <template #activator="{ props }">
+              <v-btn
+                v-bind="props"
+                icon="mdi-content-copy"
+                size="x-small"
+                variant="text"
+                color="primary"
+                class="ml-1"
+                aria-label="Copy item identifier"
+                @click.stop="copyToClipboard(id, `Copied ${id}`)"
+              />
+            </template>
+            <div class="text-body-small">
+              <div class="font-weight-medium">Copy item identifier</div>
+              <code>{{ id }}</code>
+              <div>
+                e.g. <code>dtool item fetch {{ datasetUri }} {{ id }}</code>
+              </div>
+            </div>
+          </v-tooltip>
         </v-list-item-title>
         <v-list-item-subtitle class="text-body-small text-medium-emphasis">
           {{ filesize(item.size_in_bytes) }}
@@ -121,6 +144,7 @@ import { filesize as filesizeLib } from "filesize";
 import { useStore } from "@/store";
 import { useNotificationStore } from "@/stores/notifications";
 import { dserverApi } from "@/services/dserverApi";
+import { dserverUri } from "@/utils/dtoolCommand";
 import type { Manifest, ManifestItem } from "@/types";
 
 interface FileIconMap {
@@ -189,6 +213,16 @@ watch(
 // Reset page when items per page changes
 watch(itemsPerPage, () => {
   currentPage.value = 1;
+});
+
+// The dataset URI as the dtool command line addresses it: through dserver
+// (dtool-dserver) when the signed URL plugin is available.
+const datasetUri = computed(() => {
+  const uri = store.current_dataset?.uri ?? "";
+  if (uri && store.hasSignedUrlPlugin) {
+    return dserverUri(uri) ?? uri;
+  }
+  return uri;
 });
 
 const fetch_command = computed(() => {
@@ -302,10 +336,13 @@ async function downloadItem(
   }
 }
 
-async function copyToClipboard(text: string): Promise<void> {
+async function copyToClipboard(
+  text: string,
+  message = "Copied to clipboard",
+): Promise<void> {
   try {
     await navigator.clipboard.writeText(text);
-    notifications.success("Copied to clipboard");
+    notifications.success(message);
   } catch (err) {
     console.error("Failed to copy:", err);
     notifications.error("Failed to copy to clipboard");

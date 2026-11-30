@@ -5,6 +5,7 @@ vi.mock("@/services/dserverApi", () => ({
   dserverApi: {
     setToken: vi.fn(),
     searchDatasets: vi.fn(),
+    onAuthenticationError: vi.fn(),
   },
 }));
 

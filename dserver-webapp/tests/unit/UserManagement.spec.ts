@@ -9,6 +9,7 @@ import { dserverApi } from "@/services/dserverApi";
 
 vi.mock("@/services/dserverApi", () => ({
   dserverApi: {
+    onAuthenticationError: vi.fn(),
     listUsers: vi.fn(),
     listBaseURIs: vi.fn(),
     grantSearchPermission: vi.fn(),

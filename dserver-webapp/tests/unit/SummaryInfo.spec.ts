@@ -9,6 +9,7 @@ import { useStore } from "@/store";
 
 vi.mock("@/services/dserverApi", () => ({
   dserverApi: {
+    onAuthenticationError: vi.fn(),
     getMySummary: vi.fn().mockResolvedValue({
       number_of_datasets: 6,
       base_uris: ["s3://a", "s3://b", "s3://c"],

@@ -63,12 +63,30 @@ export {
 } from "dserver-client";
 
 /**
+ * True if the error means the server rejected the token (HTTP 401).
+ *
+ * Works for errors of dserver-client (AuthenticationError) and of axios
+ * (legacy mongo query).
+ */
+export function isAuthenticationError(error: unknown): boolean {
+  const err = error as {
+    status?: number;
+    response?: { status?: number };
+    name?: string;
+  } | null;
+  if (!err) return false;
+  const status = err.status || err.response?.status;
+  return status === 401 || err.name === "AuthenticationError";
+}
+
+/**
  * DServer API wrapper class
  * Provides methods matching the webapp's current usage patterns
  */
 class DServerApi {
   private client: DServerClient | null = null;
   private baseUrl: string;
+  private authenticationErrorHandler: (() => void) | null = null;
 
   constructor() {
     this.baseUrl = serverUrl;
@@ -89,6 +107,16 @@ class DServerApi {
   }
 
   /**
+   * Register the handler called whenever the server rejects the token
+   * (HTTP 401) on any request, e.g. because the token expired, the signing
+   * key changed or the user was removed. The error is still thrown to the
+   * caller afterwards.
+   */
+  onAuthenticationError(handler: (() => void) | null): void {
+    this.authenticationErrorHandler = handler;
+  }
+
+  /**
    * Get the current base URL
    */
   getBaseUrl(): string {
@@ -102,7 +130,32 @@ class DServerApi {
     if (!this.client) {
       throw new Error("DServer client not initialized. Call setToken() first.");
     }
-    return this.client;
+    return this.withAuthenticationErrorHandling(this.client);
+  }
+
+  /**
+   * Return the client with every async method reporting a rejected token
+   * to the handler of onAuthenticationError, so that no caller has to.
+   */
+  private withAuthenticationErrorHandling(
+    client: DServerClient,
+  ): DServerClient {
+    return new Proxy(client, {
+      get: (target, property, receiver) => {
+        const value: unknown = Reflect.get(target, property, receiver);
+        if (typeof value !== "function") return value;
+        return (...args: unknown[]) => {
+          const result: unknown = value.apply(target, args);
+          if (!(result instanceof Promise)) return result;
+          return result.catch((error: unknown) => {
+            if (isAuthenticationError(error)) {
+              this.authenticationErrorHandler?.();
+            }
+            throw error;
+          });
+        };
+      },
+    });
   }
 
   // =========================================================================

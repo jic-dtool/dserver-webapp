@@ -4,6 +4,33 @@ CHANGELOG
 This project uses `semantic versioning <http://semver.org/>`_.
 This change log uses principles from `keep a changelog <http://keepachangelog.com/>`_.
 
+[Unreleased]
+------------
+
+Added
+^^^^^
+
+- Copy buttons next to the dataset name (copies the dataset URI, with the
+  ``dtool cp`` example in the tooltip) and next to each item in the manifest
+  (copies the item identifier, with the ``dtool item fetch`` example).
+- The dataset list shows the number of items and the total size of each
+  dataset.
+
+Changed
+^^^^^^^
+
+- The dataset list no longer shows the UUID.
+- The large dataset icon in the dataset header, which copied the URI, is gone;
+  use the copy button next to the name.
+
+Fixed
+^^^^^
+
+- A token rejected by dserver during a session (HTTP 401, e.g. after a change
+  of the signing key, removal of the user or clock skew) now returns the user
+  to the sign-in screen from any request, not only from the dataset list,
+  README and manifest (#5).
+
 [0.5.0] - 2026-11-30
 --------------------
 

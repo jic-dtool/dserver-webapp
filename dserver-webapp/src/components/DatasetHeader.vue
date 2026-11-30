@@ -3,28 +3,25 @@
     <!-- Header Card -->
     <v-card variant="flat" class="mb-4">
       <v-card-item>
-        <template #prepend>
-          <!-- Clicking the dataset icon copies its URI. -->
-          <v-tooltip location="bottom start">
+        <v-card-title
+          class="text-title-large font-weight-medium d-flex align-center"
+        >
+          <span class="text-truncate">{{ dataset.name }}</span>
+          <v-tooltip location="bottom">
             <template #activator="{ props }">
-              <v-avatar
+              <v-btn
                 v-bind="props"
+                icon="mdi-content-copy"
+                size="x-small"
+                variant="text"
                 color="primary"
-                variant="tonal"
-                size="72"
-                rounded="lg"
-                class="copy-uri"
-                role="button"
-                tabindex="0"
+                class="ml-1"
                 aria-label="Copy URI"
                 @click="copyUri()"
-                @keydown.enter="copyUri()"
-              >
-                <v-icon size="40">mdi-database</v-icon>
-              </v-avatar>
+              />
             </template>
             <div class="text-body-small">
-              <div class="font-weight-medium">Click to copy the URI</div>
+              <div class="font-weight-medium">Copy URI</div>
               <code>{{ displayUri }}</code>
               <div v-if="isDserverUri">
                 e.g. <code>dtool cp {{ displayUri }} .</code> after
@@ -32,9 +29,6 @@
               </div>
             </div>
           </v-tooltip>
-        </template>
-        <v-card-title class="text-title-large font-weight-medium">
-          {{ dataset.name }}
         </v-card-title>
         <v-card-subtitle class="text-body-medium">
           <v-icon size="x-small" class="mr-1">mdi-identifier</v-icon>
@@ -169,9 +163,5 @@ function filesize(bytes: number): string {
 .uuid {
   font-family: "Roboto Mono", monospace;
   font-size: 12px;
-}
-
-.copy-uri {
-  cursor: pointer;
 }
 </style>
