@@ -4,8 +4,12 @@ CHANGELOG
 This project uses `semantic versioning <http://semver.org/>`_.
 This change log uses principles from `keep a changelog <http://keepachangelog.com/>`_.
 
-[Unreleased]
-------------
+[0.6.0] - 2026-11-30
+--------------------
+
+Copy buttons for datasets, items and a single storage location, the number of
+items and total size in the dataset list, and a return to the sign-in screen
+whenever dserver rejects the token.
 
 Added
 ^^^^^
