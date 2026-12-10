@@ -34,7 +34,8 @@
         </template>
         <v-card min-width="440" rounded="lg">
           <v-card-text class="text-body-medium pb-2">
-            Edit the README and update it in the dataset:
+            This README is not valid YAML, so it can't be edited in the browser.
+            Edit it with the dtool command-line tool instead:
           </v-card-text>
           <v-card-text class="pt-0">
             <v-text-field
@@ -110,6 +111,7 @@ import { ref, computed, watch } from "vue";
 import { useStore } from "@/store";
 import { useNotificationStore } from "@/stores/notifications";
 import { dserverApi } from "@/services/dserverApi";
+import { dserverUri } from "@/utils/dtoolCommand";
 import * as yaml from "yaml";
 
 const store = useStore();
@@ -145,9 +147,14 @@ const formattedReadme = computed(() => {
     .join("\n");
 });
 
+// With the signed URL plugin, the dtool command line accesses datasets
+// through dserver (dtool-dserver), addressed by this web interface's host;
+// the storage URI is only meaningful inside dserver.
 const edit_command = computed(() => {
   if (!store.current_dataset) return "";
-  return "dtool readme edit " + store.current_dataset.uri;
+  const uri = store.current_dataset.uri;
+  const cliUri = store.hasSignedUrlPlugin ? (dserverUri(uri) ?? uri) : uri;
+  return "dtool readme edit " + cliUri;
 });
 
 // Reset editing state when dataset changes

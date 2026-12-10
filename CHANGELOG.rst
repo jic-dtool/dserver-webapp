@@ -4,6 +4,17 @@ CHANGELOG
 This project uses `semantic versioning <http://semver.org/>`_.
 This change log uses principles from `keep a changelog <http://keepachangelog.com/>`_.
 
+[Unreleased]
+------------
+
+Changed
+^^^^^^^
+
+- README whose content is not valid YAML: the edit popover explains why it
+  cannot be edited in the browser, and its ``dtool readme edit`` command
+  uses the ``dserver://`` URI (with the signed URL plugin) instead of the
+  storage URI, which only dserver can access.
+
 [0.6.0] - 2026-11-30
 --------------------
 
