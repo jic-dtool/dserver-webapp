@@ -16,6 +16,16 @@ export interface Dataset {
   uploaded_by?: string | null;
   /** Unix timestamp of the registration. */
   uploaded_at?: number | null;
+  /** Kind of identity of the creator, e.g. "orcid". */
+  creator_scheme?: string | null;
+  /** Identity of the creator, e.g. https://orcid.org/0000-0002-1825-0097. */
+  creator_id?: string | null;
+  /** Unix timestamp of when the identity was set. */
+  creator_set_at?: number | null;
+  /** Unix timestamp of the confirmation; unset for a mere claim. */
+  creator_confirmed_at?: number | null;
+  /** Who signed the confirmation: the identity provider or a dserver. */
+  creator_confirmation_issuer?: string | null;
 }
 
 export interface ManifestItem {

@@ -7,6 +7,15 @@ This change log uses principles from `keep a changelog <http://keepachangelog.co
 [Unreleased]
 ------------
 
+Added
+^^^^^
+
+- The identity of the creator of a dataset (e.g. an ORCID iD) is shown with
+  the dataset, and whether it is confirmed. A user who logged in with the
+  identity a dataset names can confirm it ("Confirm as mine"): the identity
+  provider signs, or dserver vouches for the login. Needs a dserver with
+  creator identities.
+
 Changed
 ^^^^^^^
 
