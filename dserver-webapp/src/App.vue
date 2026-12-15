@@ -392,9 +392,11 @@ const DatasetDependencies = defineAsyncComponent(
 );
 import DeviceApproval from "./components/DeviceApproval.vue";
 import { capturePendingUserCode } from "./services/deviceApproval";
+import { captureSignatureResult } from "./services/signatures";
 import { useStore } from "./store";
 import { useAuthStore } from "./stores/auth";
 import { useServerHealthStore } from "./stores/serverHealth";
+import { useNotificationStore } from "./stores/notifications";
 import { dserverApi, isAuthenticationError } from "./services/dserverApi";
 import type { SearchQuery as DServerSearchQuery } from "./services/dserverApi";
 import { buildSearchQuery } from "./services/filterMatches";
@@ -405,6 +407,7 @@ import type { Dataset, ConfigInfo } from "./types";
 const store = useStore();
 const auth = useAuthStore();
 const serverHealth = useServerHealthStore();
+const notifications = useNotificationStore();
 
 // App initialization state
 const isInitializing = ref(true);
@@ -801,6 +804,14 @@ onMounted(async () => {
   // Remember a command-line login code (?user_code=...) across the login
   // redirect, before auth.initialize() cleans up the URL.
   capturePendingUserCode();
+
+  // Returning from signing a dataset at the identity provider.
+  const signing = captureSignatureResult();
+  if (signing === "signed") {
+    notifications.success("Signed the dataset");
+  } else if (signing === "failed") {
+    notifications.error("The dataset could not be signed");
+  }
 
   // First check server health
   const serverHealthy = await serverHealth.initialize();
