@@ -392,7 +392,7 @@ const DatasetDependencies = defineAsyncComponent(
 );
 import DeviceApproval from "./components/DeviceApproval.vue";
 import { capturePendingUserCode } from "./services/deviceApproval";
-import { captureConfirmationResult } from "./services/creatorIdentity";
+import { captureSignatureResult } from "./services/signatures";
 import { useStore } from "./store";
 import { useAuthStore } from "./stores/auth";
 import { useServerHealthStore } from "./stores/serverHealth";
@@ -805,12 +805,12 @@ onMounted(async () => {
   // redirect, before auth.initialize() cleans up the URL.
   capturePendingUserCode();
 
-  // Returning from confirming a creator identity at the identity provider.
-  const confirmation = captureConfirmationResult();
-  if (confirmation === "confirmed") {
-    notifications.success("Confirmed that you created the dataset");
-  } else if (confirmation === "failed") {
-    notifications.error("The creator of the dataset could not be confirmed");
+  // Returning from signing a dataset at the identity provider.
+  const signing = captureSignatureResult();
+  if (signing === "signed") {
+    notifications.success("Signed the dataset");
+  } else if (signing === "failed") {
+    notifications.error("The dataset could not be signed");
   }
 
   // First check server health

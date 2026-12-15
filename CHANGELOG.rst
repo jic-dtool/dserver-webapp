@@ -10,11 +10,14 @@ This change log uses principles from `keep a changelog <http://keepachangelog.co
 Added
 ^^^^^
 
-- The identity of the creator of a dataset (e.g. an ORCID iD) is shown with
-  the dataset, and whether it is confirmed. A user who logged in with the
-  identity a dataset names can confirm it ("Confirm as mine"): the identity
-  provider signs, or dserver vouches for the login. Needs a dserver with
-  creator identities.
+- The creator a dataset names (e.g. an ORCID iD) and the signatures of the
+  dataset are shown with it: who signed, in which role, when, and whether
+  the identity provider or a dserver issued the signature. A dataset whose
+  named creator has not signed is marked as unsigned. A README edited after
+  signing is noted. A user who logged in with the identity a dataset names
+  as creator, or who uploaded a dataset that names none, can sign it
+  ("Sign as creator"): the identity provider signs, or dserver vouches for
+  the login. Needs a dserver with signatures.
 
 Changed
 ^^^^^^^
